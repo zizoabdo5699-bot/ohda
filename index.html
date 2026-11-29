@@ -198,21 +198,50 @@ function saveCarry(){
 /* backup */
 function showBackup(){
   openSh('<h3>💾 نسخة احتياطية</h3><p style="margin:0;color:var(--mut);line-height:1.8">احفظ الملف في واتساب أو Drive أو أي مكان. لو مسحت بيانات المتصفح أو غيّرت الموبايل ترجّعه من هنا.</p>'+
-   '<div class="act"><button class="p" onclick="doExport()">⬆️ حفظ نسخة</button></div>'+
+   '<div id="bkbox"><div class="act"><button class="p" onclick="doExport()">⬆️ حفظ نسخة</button></div></div>'+
    '<label>استرجاع من ملف نسخة</label><input type="file" accept=".json,application/json" onchange="doImport(this)">'+
    '<label>أو الصق نص النسخة</label><input id="paste" placeholder="الصق هنا"><div class="act"><button onclick="doImport(null)">استرجاع من النص</button></div>'+
    '<div class="act"><button onclick="freeOld()">🧹 حذف مرفقات الأسابيع القديمة</button></div><div class="act"><button onclick="closeSh()">إغلاق</button></div>');
 }
 function doExport(){
+  toast('بجهز النسخة...');
   allPics().then(function(keys){return Promise.all((keys||[]).map(function(k){return getPic(k).then(function(d){return [k,d]})}))}).then(function(arr){
     var p={};arr.forEach(function(a){p[a[0]]=a[1]});
     var txt=JSON.stringify({v:1,state:S,pics:p}),name='ohda-backup-'+new Date().toISOString().slice(0,10)+'.json';
-    S.lastBackup=new Date().toISOString();save();render();
-    var file=new File([txt],name,{type:'application/json'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){return navigator.share({files:[file],title:'نسخة العهدة'}).catch(function(){})}
-    if(navigator.clipboard){return navigator.clipboard.writeText(txt).then(function(){toast('اتنسخ نص النسخة، الصقه في ملاحظة أو واتساب')})}
-    toast('الجهاز مش بيدعم المشاركة');
-  });
+    window.BK={txt:txt,name:name};
+    S.lastBackup=new Date().toISOString();save();
+    var box=document.getElementById('bkbox');
+    if(box)box.innerHTML='<p style="color:var(--mut);margin:8px 0">النسخة جاهزة. اختار:</p>'+
+     '<div class="act"><button class="p" onclick="bkShare()">📤 مشاركة الملف (واتساب / Drive)</button></div>'+
+     '<div class="act"><button class="p" onclick="bkDown()">⬇️ تنزيل على الموبايل</button></div>'+
+     '<div class="act"><button onclick="bkCopy()">📋 نسخ النص</button></div>';
+    render();
+  }).catch(function(e){toast('حصل خطأ في تجهيز النسخة')});
+}
+function bkShare(){
+  var B=window.BK;if(!B)return;
+  try{
+    var file=new File([B.txt],B.name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:'نسخة العهدة'}).catch(function(e){if(e&&e.name!=='AbortError'){toast('المشاركة فشلت، جرب التنزيل');}});
+      return;
+    }
+  }catch(e){}
+  toast('المشاركة مش متاحة، استخدم التنزيل');
+}
+function bkDown(){
+  var B=window.BK;if(!B)return;
+  try{
+    var bl=new Blob([B.txt],{type:'application/octet-stream'}),u=URL.createObjectURL(bl),a=document.createElement('a');
+    a.href=u;a.download=B.name;a.style.display='none';document.body.appendChild(a);a.click();
+    setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u)},4000);
+    toast('اتنزل الملف في Downloads: '+B.name);
+  }catch(e){toast('التنزيل فشل، جرب نسخ النص')}
+}
+function bkCopy(){
+  var B=window.BK;if(!B)return;
+  function fb(){var t=document.createElement('textarea');t.value=B.txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('اتنسخ النص')}catch(e){toast('النسخ فشل')}document.body.removeChild(t)}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(B.txt).then(function(){toast('اتنسخ النص، الصقه في ملاحظة أو واتساب')}).catch(fb);else fb();
 }
 function doImport(inp){
   function go(txt){
