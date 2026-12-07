@@ -248,21 +248,22 @@ header h1{display:inline-block}
 .pg-title{text-align:center;font-weight:800;font-size:19px;margin:12px 0 4px}
 .pg-title span{border-bottom:2px solid #000;padding-bottom:2px}
 .pg-sub{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-weight:700;font-size:13.5px;margin:9px 0 6px}
-.pg-sub .pg-br{font-weight:700;font-size:12.5px}
+.pg-sub .pg-br{font-weight:800;font-size:13px}
 table.pg-tb{width:100%;border-collapse:collapse;table-layout:fixed}
 .pg-tb th,.pg-tb td{border:1px solid #000;padding:3px 5px;font-size:12.5px;vertical-align:middle;overflow:hidden}
 .pg-tb th{font-weight:800;text-align:center;line-height:1.35;background:#fff}
 .pg-tb td{height:38px}
 .pg-tb .c{text-align:center}
-.pg-tb .n{font-variant-numeric:tabular-nums;font-weight:700;font-size:14.5px;letter-spacing:.4px}
+.pg-tb .n{font-variant-numeric:tabular-nums;font-weight:700;font-size:14.5px;letter-spacing:.4px;color:#123c8f}
 .pg-tb tfoot td.n{font-size:16.5px;font-weight:800}
 .pg-tb td .dc{font-weight:700;font-size:13px}
 .pg-words{text-align:center;font-weight:700;font-size:12.5px;padding:8px 10px!important;line-height:1.85}
 .pg-words b{font-weight:800}
 .pg-tl{text-align:center;font-weight:800;font-size:12.5px;white-space:nowrap}
 .pg-sig{display:grid;grid-template-columns:1fr 1fr 1fr;gap:26px;margin-top:34px;text-align:center;font-weight:800;font-size:13px}
-.pg-sig div{display:flex;flex-direction:column;gap:30px;align-items:center}
-.pg-sig i{display:block;width:100%;border-bottom:1.5px dotted #000}
+.pg-sig div{display:flex;flex-direction:column;gap:0;align-items:center}
+.pg-sig .nm{font-size:13.5px;font-weight:800;margin-top:3px}
+.pg-sig i{display:block;width:100%;border-bottom:1.5px dotted #000;margin-top:26px}
 .pg-code{text-align:center;font-weight:800;letter-spacing:2px;font-size:14px;margin-top:auto;padding-top:26px;direction:ltr}
 @media print{
  @page{size:A4;margin:0}
@@ -286,7 +287,7 @@ table.pg-tb{width:100%;border-collapse:collapse;table-layout:fixed}
 .amtrow{display:flex;gap:10px}
 .amtrow .af{flex:1;position:relative}
 .amtrow .af b{display:block;text-align:center;margin-top:5px;font-size:12.5px;font-weight:800;color:var(--mut)}
-.amtrow .af input{font-size:19px;font-weight:800;text-align:center}
+.amtrow .af input{font-size:19px;font-weight:800;text-align:center;color:#123c8f}
 #fd{font-weight:700;letter-spacing:.5px}
 #rp .rpt input{font-weight:800}
 .amtprev{margin-top:8px;font-size:13px;color:var(--mut);min-height:18px}
@@ -597,7 +598,7 @@ function repHTML(o){
    +'<div class="pg-h"><div class="pg-co"><div class="en">PORT SAID STAR FACTORY</div><div class="ar">مصنع بورسعيد ستار</div></div>'
    +'<div class="pg-lg">'+REP_LOGO+'<div class="pg-doc">'+esc(o.doc)+'</div></div></div>'
    +'<div class="pg-title"><span>كشف تسوية مالية</span></div>'
-   +'<div class="pg-sub"><span>التاريخ: '+repDateText(o.date)+'</span></div>'
+   +'<div class="pg-sub"><span class="pg-br">الفرع: '+esc(o.name||'')+'</span><span>التاريخ: '+repDateText(o.date)+'</span></div>'
    +'<table class="pg-tb">'
    +'<thead><tr><th rowspan="2" style="width:7%">م</th><th rowspan="2" style="width:35%">البيان</th><th rowspan="2" style="width:29%">ملاحظات<br>رقم المستند</th><th colspan="2" style="width:29%">المبلغ</th></tr>'
    +'<tr><th style="width:14.5%">قرش</th><th style="width:14.5%">جنيه</th></tr></thead>'
@@ -607,7 +608,7 @@ function repHTML(o){
    +'<tr><td class="pg-tl">مبلغ العهدة</td><td class="c n">'+(t2[1]?arn(p2(t2[1])):'')+'</td><td class="c n">'+arn(t2[0])+'</td></tr>'
    +'<tr><td class="pg-tl">العهدة الحالية</td><td class="c n">'+(t3[1]?arn(p2(t3[1])):'')+'</td><td class="c n">'+arn(t3[0])+'</td></tr>'
    +'</tfoot></table>'
-   +'<div class="pg-sig"><div><span>توقيع صاحب العهدة</span><i></i></div><div><span>توقيع المراجع</span><i></i></div><div><span>يعتمد</span><i></i></div></div>'
+   +'<div class="pg-sig"><div><span>توقيع صاحب العهدة</span><b class="nm">عبد العزيز عبد الوهاب</b><i></i></div><div><span>توقيع المراجع</span><b class="nm">&nbsp;</b><i></i></div><div><span>يعتمد</span><b class="nm">&nbsp;</b><i></i></div></div>'
    +'<div class="pg-code">PSF-FI-01-03</div>'
    +'</div>';
 }
