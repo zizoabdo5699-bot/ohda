@@ -254,7 +254,9 @@ table.pg-tb{width:100%;border-collapse:collapse;table-layout:fixed}
 .pg-tb th{font-weight:800;text-align:center;line-height:1.35;background:#fff}
 .pg-tb td{height:38px}
 .pg-tb .c{text-align:center}
-.pg-tb .n{font-variant-numeric:tabular-nums}
+.pg-tb .n{font-variant-numeric:tabular-nums;font-weight:700;font-size:14.5px;letter-spacing:.4px}
+.pg-tb tfoot td.n{font-size:16.5px;font-weight:800}
+.pg-tb td .dc{font-weight:700;font-size:13px}
 .pg-words{text-align:center;font-weight:700;font-size:12.5px;padding:8px 10px!important;line-height:1.85}
 .pg-words b{font-weight:800}
 .pg-tl{text-align:center;font-weight:800;font-size:12.5px;white-space:nowrap}
@@ -284,6 +286,9 @@ table.pg-tb{width:100%;border-collapse:collapse;table-layout:fixed}
 .amtrow{display:flex;gap:10px}
 .amtrow .af{flex:1;position:relative}
 .amtrow .af b{display:block;text-align:center;margin-top:5px;font-size:12.5px;font-weight:800;color:var(--mut)}
+.amtrow .af input{font-size:19px;font-weight:800;text-align:center}
+#fd{font-weight:700;letter-spacing:.5px}
+#rp .rpt input{font-weight:800}
 .amtprev{margin-top:8px;font-size:13px;color:var(--mut);min-height:18px}
 </style>
 </head>
@@ -581,7 +586,7 @@ function repHTML(o){
     if(x){
       var sp=repSplit(x.a);
       var desc=x.n||(x.t==='in'?'عهدة جديدة':'مصروف');
-      var note=x.doc?esc(x.doc):(x.t==='in'?'عهدة جديدة':'');
+      var note=x.doc?'<span class="dc">'+esc(x.doc)+'</span>':(x.t==='in'?'عهدة جديدة':'');
       rows+='<tr><td class="c">'+arn(i+1)+'</td><td>'+esc(desc)+'</td><td class="c">'+note+'</td><td class="c n">'+(sp[1]?arn(p2(sp[1])):'')+'</td><td class="c n">'+arn(sp[0])+'</td></tr>';
     }else{
       rows+='<tr><td class="c">&nbsp;</td><td></td><td></td><td></td><td></td></tr>';
