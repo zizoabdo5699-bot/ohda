@@ -293,12 +293,13 @@ table.pg-tb{width:100%;border-collapse:collapse;table-layout:fixed}
 #rp .rpt input{font-weight:800}
 .amtprev{margin-top:8px;font-size:13px;color:var(--mut);min-height:18px}
 </style>
+<style id="ver-css">.verline{text-align:center;font-size:11px;color:#8a8a8a;margin:10px 0 6px;letter-spacing:.4px}#rp .rpt .ver{font-size:11px;font-weight:800;color:#777;padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.06);margin-inline-start:4px}</style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <div class="ov" id="ov"><div class="sh" id="sh"></div></div>
 <div class="toast" id="toast"></div>
-<div id="rp" aria-hidden="true"><div class="rpt"><div class="rw"><span class="lab">التسوية</span><select id="rps" onchange="repMeta(this,'scope')"></select></div><div class="rw"><span class="lab">رقم المستند</span><input id="rpd" inputmode="numeric" onchange="repMeta(this,'doc')"><span class="lab">التاريخ</span><input id="rpd2" type="date" style="min-width:152px" onchange="repMeta(this,'date')"></div><div class="rw"><button class="pr" onclick="repPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="repImage()">📷 اطبعها كصورة</button><button onclick="repClose()">✕</button></div></div><div class="rpsc"><div id="rppagewrap"></div></div></div>
+<div id="rp" aria-hidden="true"><div class="rpt"><div class="rw"><span class="lab">التسوية</span><select id="rps" onchange="repMeta(this,'scope')"></select></div><div class="rw"><span class="lab">رقم المستند</span><input id="rpd" inputmode="numeric" onchange="repMeta(this,'doc')"><span class="lab">التاريخ</span><input id="rpd2" type="date" style="min-width:152px" onchange="repMeta(this,'date')"></div><div class="rw"><button class="pr" onclick="repPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="repImage()">📷 اطبعها كصورة</button><button onclick="repClose()">✕</button><span class="ver">v15</span></div></div><div class="rpsc"><div id="rppagewrap"></div></div></div>
 <script>
 var S=null,db=null,pic=null,persisted=false;
 function nb(){return {name:'فرع 2 - مول مصر',week:1,carry:0,tx:[],hist:[],lastBackup:null}}
@@ -388,7 +389,8 @@ function render(){
    '<div class="tiles"><button onclick="showList()">'+ic('list')+'كشف</button><button onclick="showItems()">'+ic('chart')+'بنود</button><button onclick="showPics()">'+ic('clip')+'مرفقات</button><button onclick="showHist()">'+ic('hist')+'السجل</button><button onclick="repOpen()">'+ic('report')+'تسوية مالية</button></div>'+
    '<div class="sec"><h4>آخر الحركات</h4>'+(rec.length?rec.map(txRow).join(''):'<p class="empty">لا توجد حركات في هذا الأسبوع</p>')+'</div>'+
    '<div class="links"><button onclick="undo()">'+ic('undo')+'حذف آخر حركة</button><button class="bad" onclick="resetB()">'+ic('trash')+'تصفير العهدة</button></div>'+
-   '<div class="bar"><button onclick="settle()">'+ic('check')+'تسوية الأسبوع '+S.week+' وترحيل '+f(rem())+'</button></div>';
+   '<div class="bar"><button onclick="settle()">'+ic('check')+'تسوية الأسبوع '+S.week+' وترحيل '+f(rem())+'</button></div>'+
+   '<div class="verline">الإصدار '+BUILD+'</div>';
   fillPics();
   try{motion()}catch(e){}
 }
@@ -531,6 +533,8 @@ function freeOld(){
   var jobs=[];S.hist.forEach(function(h){h.tx.forEach(function(x){if(x.p){jobs.push(delPic(x.p));x.p=null}})});
   Promise.all(jobs).then(save).then(function(){toast('تم تفريغ مساحة')});
 }
+var BUILD='v15';
+(function(){try{if(location.protocol.indexOf('http')!==0)return;var seen=location.search.match(/[?&]v=([\w.\-]+)/);setTimeout(function(){fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/ohda-(v[0-9]+)/);if(!m||!m[1]||m[1]===BUILD)return;if(seen&&seen[1]===m[1])return;location.replace(location.pathname+'?v='+m[1])}).catch(function(){})},400)}catch(e){}})();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){var __swHad=!!navigator.serviceWorker.controller,__swReload=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__swHad||__swReload)return;__swReload=true;location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update()}catch(e){}setInterval(function(){try{reg.update()}catch(e){}},1800000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{reg.update()}catch(e){}}})}).catch(function(){})}
 init();
 </script>
@@ -720,7 +724,7 @@ function repImage(){
         window.__repBlob=b;
         var u=URL.createObjectURL(b);
         openSh('<h3>📷 كشف التسوية كصورة</h3><img src="'+u+'" style="width:100%;border:1px solid rgba(0,0,0,.12);border-radius:8px">'
-         +'<div class="act"><button class="y" onclick="repShare()">📤 إرسال على واتساب</button><button class="p" onclick="repDown()">⬇️ تنزيل الصورة</button></div>'
+         +'<div class="act"><button class="y" onclick="repShare()">📤 إرسال على واتساب</button><button class="p" onclick="repDown()">حفظ على الموبايل</button></div>'
          +'<div class="act"><button onclick="closeSh()">إغلاق</button></div>');
       },'image/png');
     }catch(e){toast('تعذر تكوين الصورة')}
@@ -737,12 +741,10 @@ function repShare(){
   if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
     navigator.share({files:[f],title:'كشف تسوية مالية'}).catch(function(e){
       if(e&&e.name==='AbortError')return;
-      toast('المشاركة مش متاحة — اتنزلت الصورة');
-      repDown();
+      toast('المشاركة مش متاحة هنا — دوس «حفظ على الموبايل»');
     });
   }else{
-    repDown();
-    toast('المشاركة مش متاحة هنا — الصورة اتنزلت، ابعتها من المعرض');
+    toast('المشاركة مش متاحة هنا — دوس «حفظ على الموبايل»');
   }
 }
 function repDown(){
