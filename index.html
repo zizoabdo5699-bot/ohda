@@ -299,7 +299,7 @@ table.pg-tb{width:100%;border-collapse:collapse;table-layout:fixed}
 <div class="wrap" id="app"></div>
 <div class="ov" id="ov"><div class="sh" id="sh"></div></div>
 <div class="toast" id="toast"></div>
-<div id="rp" aria-hidden="true"><div class="rpt"><div class="rw"><span class="lab">التسوية</span><select id="rps" onchange="repMeta(this,'scope')"></select></div><div class="rw"><span class="lab">رقم المستند</span><input id="rpd" inputmode="numeric" onchange="repMeta(this,'doc')"><span class="lab">التاريخ</span><input id="rpd2" type="date" style="min-width:152px" onchange="repMeta(this,'date')"></div><div class="rw"><button class="pr" onclick="repPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="repImage()">📷 اطبعها كصورة</button><button onclick="repClose()">✕</button><span class="ver">v15</span></div></div><div class="rpsc"><div id="rppagewrap"></div></div></div>
+<div id="rp" aria-hidden="true"><div class="rpt"><div class="rw"><span class="lab">التسوية</span><select id="rps" onchange="repMeta(this,'scope')"></select></div><div class="rw"><span class="lab">رقم المستند</span><input id="rpd" inputmode="numeric" onchange="repMeta(this,'doc')"><span class="lab">التاريخ</span><input id="rpd2" type="date" style="min-width:152px" onchange="repMeta(this,'date')"></div><div class="rw"><button class="pr" onclick="repPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="repImage()">📷 اطبعها كصورة</button><button onclick="repClose()">✕</button><span class="ver">v16</span></div></div><div class="rpsc"><div id="rppagewrap"></div></div></div>
 <script>
 var S=null,db=null,pic=null,persisted=false;
 function nb(){return {name:'فرع 2 - مول مصر',week:1,carry:0,tx:[],hist:[],lastBackup:null}}
@@ -395,8 +395,8 @@ function render(){
   try{motion()}catch(e){}
 }
 function rename(){var n=prompt('اسم الفرع',S.name);if(n&&n.trim()){S.name=n.trim();save();render()}}
-function openSh(h){$('sh').innerHTML=h;$('ov').classList.add('on');fillPics()}
-function closeSh(){$('ov').classList.remove('on')}
+function openSh(h){var __w=$('ov').classList.contains('on');$('sh').innerHTML=h;$('ov').classList.add('on');fillPics();if(!__w&&window.__hbPush)window.__hbPush()}
+function closeSh(){var __w=$('ov').classList.contains('on');$('ov').classList.remove('on');if(__w&&window.__hbPop&&!window.__hbSilent)window.__hbPop()}
 $('ov').addEventListener('click',function(e){if(e.target===$('ov'))closeSh()});
 function allTx(){return S.tx.concat(S.hist.reduce(function(a,h){return a.concat(h.tx)},[]))}
 function openForm(t){
@@ -533,7 +533,7 @@ function freeOld(){
   var jobs=[];S.hist.forEach(function(h){h.tx.forEach(function(x){if(x.p){jobs.push(delPic(x.p));x.p=null}})});
   Promise.all(jobs).then(save).then(function(){toast('تم تفريغ مساحة')});
 }
-var BUILD='v15';
+var BUILD='v16';
 (function(){try{if(location.protocol.indexOf('http')!==0)return;var seen=location.search.match(/[?&]v=([\w.\-]+)/);setTimeout(function(){fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/ohda-(v[0-9]+)/);if(!m||!m[1]||m[1]===BUILD)return;if(seen&&seen[1]===m[1])return;location.replace(location.pathname+'?v='+m[1])}).catch(function(){})},400)}catch(e){}})();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){var __swHad=!!navigator.serviceWorker.controller,__swReload=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__swHad||__swReload)return;__swReload=true;location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update()}catch(e){}setInterval(function(){try{reg.update()}catch(e){}},1800000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{reg.update()}catch(e){}}})}).catch(function(){})}
 init();
@@ -667,12 +667,16 @@ function repOpen(){
   repMetaSave();
   document.getElementById('rp').classList.add('on');
   document.body.style.overflow='hidden';
+  if(!document.getElementById('rp').dataset.hb){document.getElementById('rp').dataset.hb='1';if(window.__hbPush)window.__hbPush()}
   repRender();
 }
 function repOpenAt(key){REPMETA.scope=key;repOpen()}
 function repClose(){
+  var __w=document.getElementById('rp').classList.contains('on');
   document.getElementById('rp').classList.remove('on');
   document.body.style.overflow='';
+  document.getElementById('rp').dataset.hb='';
+  if(__w&&window.__hbPop&&!window.__hbSilent)window.__hbPop();
 }
 function repMeta(el,k){
   var v=el.value,key=repFind(REPMETA.scope).key;
@@ -857,5 +861,25 @@ intro();
 /* first render already happened: play first reveal */
 try{if(window.S&&document.getElementById('app').children.length){window.motion()}}catch(e){}
 })();
-</script></body>
+</script>
+<script id="hb-js">
+/* ===== back button bridge: back walks in-app steps, never drops you out ===== */
+(function(){
+  var busy=false;
+  window.__hbSilent=false;
+  window.__hbPush=function(st){try{history.pushState(st||{hb:1},'')}catch(e){}};
+  window.__hbPop=function(){if(busy)return;busy=true;try{history.back()}catch(e){busy=false}};
+  function closeSheet(){window.__hbSilent=true;try{closeSh()}catch(e){}window.__hbSilent=false}
+  window.addEventListener('popstate',function(e){
+    if(busy){busy=false;return}
+    var ov=document.getElementById('ov'),rp=document.getElementById('rp');
+    if(ov&&ov.classList.contains('on')){closeSheet();return}
+    if(rp&&rp.classList.contains('on')){window.__hbSilent=true;try{repClose()}catch(x){}window.__hbSilent=false;return}
+    
+    window.__hbPush();
+  });
+  try{history.pushState({hb:0},'')}catch(e){}
+})();
+</script>
+</body>
  </html>
