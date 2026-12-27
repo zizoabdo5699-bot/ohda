@@ -305,7 +305,7 @@ table.pg-tb{width:100%;border-collapse:collapse;table-layout:fixed}
 <div class="wrap" id="app"></div>
 <div class="ov" id="ov"><div class="sh" id="sh"></div></div>
 <div class="toast" id="toast"></div>
-<div id="rp" aria-hidden="true"><div class="rpt"><div class="rw"><span class="lab">التسوية</span><select id="rps" onchange="repMeta(this,'scope')"></select></div><div class="rw"><span class="lab">رقم المستند</span><input id="rpd" inputmode="numeric" onchange="repMeta(this,'doc')"><span class="lab">التاريخ</span><input id="rpd2" type="date" style="min-width:152px" onchange="repMeta(this,'date')"></div><div class="rw"><button class="pr" onclick="repPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="repImage()">📷 اطبعها كصورة</button><button onclick="repClose()">✕</button><span class="ver">v19</span></div></div><div class="rpsc"><div id="rppagewrap"></div></div></div>
+<div id="rp" aria-hidden="true"><div class="rpt"><div class="rw"><span class="lab">التسوية</span><select id="rps" onchange="repMeta(this,'scope')"></select></div><div class="rw"><span class="lab">رقم المستند</span><input id="rpd" inputmode="numeric" onchange="repMeta(this,'doc')"><span class="lab">التاريخ</span><input id="rpd2" type="date" style="min-width:152px" onchange="repMeta(this,'date')"></div><div class="rw"><button class="pr" onclick="repPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="repImage()">📷 اطبعها كصورة</button><button onclick="repClose()">✕</button><span class="ver">v20</span></div></div><div class="rpsc"><div id="rppagewrap"></div></div></div>
 <script>
 var S=null,db=null,pic=null,persisted=false;
 function nb(){return {name:'فرع 2 - مول مصر',week:1,carry:0,tx:[],hist:[],lastBackup:null}}
@@ -539,7 +539,7 @@ function freeOld(){
   var jobs=[];S.hist.forEach(function(h){h.tx.forEach(function(x){if(x.p){jobs.push(delPic(x.p));x.p=null}})});
   Promise.all(jobs).then(save).then(function(){toast('تم تفريغ مساحة')});
 }
-var BUILD='v19';
+var BUILD='v20';
 (function(){try{if(location.protocol.indexOf('http')!==0)return;var seen=location.search.match(/[?&]v=([\w.\-]+)/);setTimeout(function(){fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/ohda-(v[0-9]+)/);if(!m||!m[1]||m[1]===BUILD)return;if(seen&&seen[1]===m[1])return;location.replace(location.pathname+'?v='+m[1])}).catch(function(){})},400)}catch(e){}})();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){var __swHad=!!navigator.serviceWorker.controller,__swReload=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__swHad||__swReload)return;__swReload=true;location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update()}catch(e){}setInterval(function(){try{reg.update()}catch(e){}},1800000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{reg.update()}catch(e){}}})}).catch(function(){})}
 init();
@@ -592,13 +592,15 @@ function repHTML(o){
   var i,inS=0,outS=0;
   for(i=0;i<o.tx.length;i++){if(o.tx[i].t==='in'){inS+=o.tx[i].a}else{outS+=o.tx[i].a}}
   var total=Math.round((o.carry+inS)*100)/100,cur=Math.round((total-outS)*100)/100;
-  var rows='',n=Math.max(13,o.tx.length);
+  var list=[];
+  for(i=0;i<o.tx.length;i++){if(o.tx[i].t!=='in')list.push(o.tx[i])}
+  var rows='',n=Math.max(13,list.length);
   for(i=0;i<n;i++){
-    var x=o.tx[i];
+    var x=list[i];
     if(x){
       var sp=repSplit(x.a);
-      var desc=x.n||(x.t==='in'?'عهدة جديدة':'مصروف');
-      var note=x.doc?'<span class="dc">'+esc(x.doc)+'</span>':(x.t==='in'?'عهدة جديدة':'');
+      var desc=x.n||'مصروف';
+      var note=x.doc?'<span class="dc">'+esc(x.doc)+'</span>':'';
       rows+='<tr><td class="c">'+arn(i+1)+'</td><td>'+esc(desc)+'</td><td class="c">'+note+'</td><td class="c n">'+(sp[1]?arn(p2(sp[1])):'')+'</td><td class="c n">'+arn(sp[0])+'</td></tr>';
     }else{
       rows+='<tr><td class="c">&nbsp;</td><td></td><td></td><td></td><td></td></tr>';
