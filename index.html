@@ -316,9 +316,9 @@ table.pg-tb{width:100%;border-collapse:collapse;table-layout:fixed}
 <style id="ji-css">/* ===== محضر جرد (خزينة فرع) ===== */
 #ji{position:fixed;inset:0;z-index:72;background:#efece7;overflow:auto;display:none;-webkit-overflow-scrolling:touch}
 #ji.on{display:block}
-#ji .jbar{position:sticky;top:0;z-index:3;display:flex;gap:6px;align-items:center;padding:8px 10px;background:rgba(255,255,255,.97);border-bottom:1px solid rgba(0,0,0,.12);box-shadow:0 2px 12px rgba(0,0,0,.08);font-family:Geist,Cairo,system-ui,sans-serif}
-#ji .jbar .jt{font-size:12.5px;font-weight:800;color:#111;white-space:nowrap;margin-inline-end:auto}
-#ji .jbar button{padding:9px 11px;border-radius:10px;border:1px solid rgba(0,0,0,.14);background:#fff;color:#111;font-weight:800;font-size:13px;display:flex;align-items:center;gap:5px;font-family:inherit}
+#ji .jbar{position:sticky;top:0;z-index:3;display:flex;gap:6px;align-items:center;padding:8px 10px;background:#fff;border-bottom:1px solid rgba(0,0,0,.12);box-shadow:0 2px 12px rgba(0,0,0,.08);font-family:Geist,Cairo,system-ui,sans-serif}
+#ji .jbar .jt{font-size:12.5px;font-weight:800;color:#111;white-space:nowrap;margin-inline-end:auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#ji .jbar button{flex:0 0 auto;white-space:nowrap;padding:9px 11px;border-radius:10px;border:1px solid rgba(0,0,0,.14);background:#fff;color:#111;font-weight:800;font-size:13px;display:flex;align-items:center;gap:5px;font-family:inherit}
 #ji .jbar button.pr{background:#111;color:#fff;border-color:#111}
 #ji .jbar button.im{background:#15803d;color:#fff;border-color:#15803d}
 #ji .jbody{max-width:520px;margin:0 auto;padding:12px 14px 44px}
@@ -370,12 +370,22 @@ table.pg-tb{width:100%;border-collapse:collapse;table-layout:fixed}
 .jpage .jtb .pg-words{height:30px;display:table-cell}
 .jpage .jtb .pg-words .iw{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:16px;font-weight:800;padding:0 8px}
 .jpage .jtb .pg-words .iw b{font-weight:800;font-size:16px}
+.ds{font-family:'OhdaTrad','OhdaPrint',Cairo,Arial,sans-serif;font-style:normal;font-weight:800;padding:0 1px;letter-spacing:0;font-size:1.5em;line-height:0;vertical-align:-.08em}
+.jpage .jfact{margin:10px 0 0;font-size:15px;font-weight:800;text-align:start}
+#ji #jifact{display:flex;justify-content:space-between;align-items:baseline;margin:8px 2px 0;padding:0 6px;font-size:12.5px;font-weight:800;color:#111}
+#ji #jifact b{font-family:var(--mono);font-size:16px;color:#0b57d0;direction:ltr}
 .jpage .pg-p{width:600px;max-width:100%;line-height:27px;text-align:justify;margin:26px auto 0;font-weight:800;font-size:16px}
 .jpage .pg-p b{font-weight:800}
 .jpage .pg-p b.on{color:#0b57d0;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pg-sig.two{grid-template-columns:1fr 1fr;gap:40px;margin:56px 0 0;padding-top:0;font-size:18px}
 .pg-sig.two .nm{font-size:18px}
 .pg-sig.two i{margin-top:16px}
+
+@media (max-width:430px){
+ #ji .jbar{gap:5px;padding:7px 8px}
+ #ji .jbar button{padding:8px 9px;font-size:12px;gap:4px}
+ #ji .jbar .jt{font-size:11.5px}
+}
 </style>
 <style id="ver-css">.verline{text-align:center;font-size:11px;color:#8a8a8a;margin:10px 0 6px;letter-spacing:.4px}#rp .rpt .ver{font-size:11px;font-weight:800;color:#777;padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.06);margin-inline-start:4px}</style>
 </head>
@@ -383,7 +393,7 @@ table.pg-tb{width:100%;border-collapse:collapse;table-layout:fixed}
 <div class="wrap" id="app"></div>
 <div class="ov" id="ov"><div class="sh" id="sh"></div></div>
 <div class="toast" id="toast"></div>
-<div id="rp" aria-hidden="true"><div class="rpt"><div class="rw"><span class="lab">التسوية</span><select id="rps" onchange="repMeta(this,'scope')"></select></div><div class="rw"><span class="lab">رقم المستند</span><input id="rpd" inputmode="numeric" onchange="repMeta(this,'doc')"><span class="lab">التاريخ</span><input id="rpd2" type="date" style="min-width:152px" onchange="repMeta(this,'date')"></div><div class="rw"><button class="pr" onclick="repPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="repImage()">📷 اطبعها كصورة</button><button onclick="repClose()">✕</button><span class="ver">v21</span></div></div><div class="rpsc"><div id="rppagewrap"></div></div></div>
+<div id="rp" aria-hidden="true"><div class="rpt"><div class="rw"><span class="lab">التسوية</span><select id="rps" onchange="repMeta(this,'scope')"></select></div><div class="rw"><span class="lab">رقم المستند</span><input id="rpd" inputmode="numeric" onchange="repMeta(this,'doc')"><span class="lab">التاريخ</span><input id="rpd2" type="date" style="min-width:152px" onchange="repMeta(this,'date')"></div><div class="rw"><button class="pr" onclick="repPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="repImage()">📷 اطبعها كصورة</button><button onclick="repClose()">✕</button><span class="ver">v22</span></div></div><div class="rpsc"><div id="rppagewrap"></div></div></div>
 <div id="ji" aria-hidden="true">
 <div class="jbar"><span class="jt">محضر جرد</span><button class="pr" onclick="jiPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="jiImage()">📷 اطبعها كصورة</button><button onclick="jiClose()">✕</button></div>
 <div class="jbody" id="jibody"></div>
@@ -622,7 +632,7 @@ function freeOld(){
   var jobs=[];S.hist.forEach(function(h){h.tx.forEach(function(x){if(x.p){jobs.push(delPic(x.p));x.p=null}})});
   Promise.all(jobs).then(save).then(function(){toast('تم تفريغ مساحة')});
 }
-var BUILD='v21';
+var BUILD='v22';
 (function(){try{if(location.protocol.indexOf('http')!==0)return;var seen=location.search.match(/[?&]v=([\w.\-]+)/);setTimeout(function(){fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/ohda-(v[0-9]+)/);if(!m||!m[1]||m[1]===BUILD)return;if(seen&&seen[1]===m[1])return;location.replace(location.pathname+'?v='+m[1])}).catch(function(){})},400)}catch(e){}})();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){var __swHad=!!navigator.serviceWorker.controller,__swReload=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__swHad||__swReload)return;__swReload=true;location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update()}catch(e){}setInterval(function(){try{reg.update()}catch(e){}},1800000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{reg.update()}catch(e){}}})}).catch(function(){})}
 init();
@@ -855,9 +865,12 @@ function repDown(){
 }
 
 /* ===== محضر جرد (خزينة فرع) ===== */
-var JIDEN=[200,100,50,20,10,5,1,0.5,0.25];
-var JIDTXT=['200','100','50','20','10','5','1','0.5','0.25'];
-var JIART=['200','100','50','20','10','5','1','0.5','0.25'];
+var JIEXACT=false;
+var JIBASE=[200,100,50,20,10,5,1,0.5,0.25];
+var JIEXT=JIEXACT?[0.05,0.01]:[];
+var JIDEN=JIBASE.concat(JIEXT);
+var JIDTXT=JIBASE.map(String).concat(JIEXT.map(String));
+var JIART=JIDTXT.slice();
 var JIDAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 var JIKEY='ohda_ji';
 var JI=(function(){
@@ -881,9 +894,22 @@ function jiN(v){var c=+JI.cnt[v];if(!isFinite(c)||c<=0)return 0;return Math.roun
 function jiVal(v){return Math.round(jiN(v)*v*100)/100}
 function jiTotal(){var t=0,i;for(i=0;i<JIDEN.length;i++)t+=jiVal(JIDEN[i]);return Math.round(t*100)/100}
 function jiBookAuto(){return Math.round((S.carry+sum('in'))*100)/100}
+function jiSplit(){
+  var bk=jiBook(),left=Math.round(bk*100),i,c,d;
+  JI.cnt={};
+  for(i=0;i<JIDEN.length;i++){
+    d=Math.round(JIDEN[i]*100);
+    if(!d)continue;
+    c=Math.floor(left/d);
+    if(c>0){JI.cnt[JIDEN[i]]=c;left-=c*d}
+  }
+  JI.splitFor=bk;
+  return left;
+}
 function jiBook(){var b=parseFloat(String(JI.book).replace(/[^\d.\-]/g,''));return isFinite(b)?Math.round(b*100)/100:jiBookAuto()}
-function jiDiff(){return Math.round((jiTotal()-jiBook())*100)/100}
-function jiAr(n){var s=repSplit(Math.abs(n));if(!s[1])return arn(s[0]);var ps=s[1]%10===0?String(s[1]/10):p2(s[1]);return arn(s[0])+'\u066B'+arn(ps)}
+function jiActual(){return Math.round(jiBook()*100)/100}
+function jiDiff(){return Math.round((jiActual()-jiBook())*100)/100}
+function jiAr(n){var s=repSplit(Math.abs(n));if(!s[1])return arn(s[0]);var ps=p2(s[1]);return arn(s[0])+'<i class="ds">\u066B</i>'+arn(ps)}
 function jiDay(){try{var d=new Date(JI.date+'T00:00:00');if(isNaN(d.getTime()))return '';return JIDAYS[d.getDay()]}catch(e){return ''}}
 function jiAuto(){
   if(JI.mode==='manual')return;
@@ -913,6 +939,7 @@ function jiHTML(){
    +'<table class="pg-tb jtb"><thead><tr><th style="width:37%">الفئة</th><th style="width:33%">العدد</th><th style="width:30%">القيمة</th></tr></thead><tbody>'+rows+'</tbody>'
    +'<tfoot><tr><td class="pg-tl" colspan="2">الاجمالي</td><td class="c n">'+jiAr(tot)+'</td></tr>'
    +'<tr><td class="pg-words" colspan="3"><div class="iw"><span>فقط وقدره</span><b>'+tafMoney(tot)+'</b><span>لا غير</span></div></td></tr></tfoot></table>'
+   +'<div class="jfact">المبلغ الفعلي : <span class="fv">'+jiAr(jiActual())+'</span> ج</div>'
    +'<div class="pg-p">'+par+'</div>'
    +'<div class="pg-sig two"><div><span>مسؤول الجرد</span><b class="nm">عبد العزيز عبد الوهاب</b><i></i></div><div><span>يعتمد الادارة المالية</span><b class="nm">&nbsp;</b><i></i></div></div>'
    +'</div>';
@@ -938,11 +965,12 @@ function jiRender(){
    +'<div class="jrow jhd"><div>الفئة</div><div>العدد</div><div>القيمة</div></div>'+rows
    +'<div class="jtot"><small>الاجمالي</small><b id="jitot">'+f(jiTotal())+'</b></div>'
    +'<div class="jwords" id="jiwords">فقط وقدره '+tafMoney(jiTotal())+' لا غير</div>'
+   +'<div class="jfact" id="jifact">المبلغ الفعلي في العهدة <b id="jifactv">'+f(jiActual())+'</b></div>'
    +'</div>'
    +'<div class="jsec"><h4>نتيجة الجرد</h4>'
-   +'<label>الرصيد الفعلي للخزينة (اللي عدّيته)</label><input id="jifac" value="'+f(jiTotal())+'" readonly style="background:rgba(0,0,0,.045);font-weight:800">'
+   +'<label>المبلغ الفعلي في العهدة</label><input id="jifac" value="'+f(jiActual())+'" readonly style="background:rgba(0,0,0,.045);font-weight:800">'
    +'<label>الرصيد الدفتري</label><input id="jibk" inputmode="decimal" value="'+(JI.book!==''?esc(JI.book):f(jiBookAuto()))+'" oninput="jiText(\'book\',this)">'
-   +'<p class="jhint">بيتاخد من التطبيق = إجمالي العهدة (رصيد مرحّل + عهدة جديدة) من غير خصم المصروفات، وبيتغيّر لوحده بعد التسوية. تقدر تعدله.</p>'
+   +'<p class="jhint">التطبيق بيقسّم المبلغ على الفئات لوحده من أكبر فئة لأصغر فئة (آخر فئة ٢٥ قرش). الباقي أقل من ٢٥ قرش بيتكتب تحت الجدول كـ«المبلغ الفعلي». الرصيد الدفتري = إجمالي العهدة من غير خصم المصروفات.</p>'
    +'<label>المطابقة</label><div class="seg"><button id="jibm0" class="'+(JI.match==='مطابق'?'on g':'')+'" onclick="jiSet(\'match\',\'مطابق\')">مطابق</button><button id="jibm1" class="'+(JI.match!=='مطابق'?'on r':'')+'" onclick="jiSet(\'match\',\'غير مطابق\')">غير مطابق</button></div>'
    +'<div id="jidiffbox">'
    +'<label>الفرق</label><div class="seg"><button id="jibd0" class="'+(JI.diff==='بالزيادة'?'on g':'')+'" onclick="jiSet(\'diff\',\'بالزيادة\')">بالزيادة</button><button id="jibd1" class="'+(JI.diff!=='بالزيادة'?'on r':'')+'" onclick="jiSet(\'diff\',\'بالعجز\')">بالعجز</button></div>'
@@ -959,7 +987,8 @@ function jiRefresh(){
   for(i=0;i<JIDEN.length;i++){var c=jiN(JIDEN[i]),el=document.getElementById('jiv'+i);if(el)el.textContent=c?f(jiVal(JIDEN[i])):'—'}
   var T=document.getElementById('jitot');if(T)T.textContent=f(t);
   var W=document.getElementById('jiwords');if(W)W.textContent='فقط وقدره '+tafMoney(t)+' لا غير';
-  var FA=document.getElementById('jifac');if(FA)FA.value=f(t);
+  var FA=document.getElementById('jifac');if(FA)FA.value=f(jiActual());
+  var FV=document.getElementById('jifactv');if(FV)FV.textContent=f(jiActual());
   var DF=document.getElementById('jidiff');if(DF)DF.textContent=f(Math.abs(jiDiff()));
   var b0=document.getElementById('jibm0');if(b0)b0.className=(JI.match==='مطابق')?'on g':'';
   var b1=document.getElementById('jibm1');if(b1)b1.className=(JI.match!=='مطابق')?'on r':'';
@@ -993,7 +1022,7 @@ function jiIn(i){
   if(n)JI.cnt[v]=n;else delete JI.cnt[v];
   JI.mode='auto';jiAuto();jiSave();jiRefresh();
 }
-function jiText(k,el){JI[k]=el.value;if(k==='book'){JI.mode='auto';jiAuto()}jiSave();jiRefresh()}
+function jiText(k,el){JI[k]=el.value;if(k==='book'){JI.mode='auto';jiSplit();jiAuto()}jiSave();jiRefresh()}
 function jiSet(k,v){
   if(k==='date'&&!v)v=repTodayISO();
   JI[k]=v;
@@ -1004,6 +1033,7 @@ function jiSet(k,v){
 function jiOpen(){
   if(!JI.branch)JI.branch=S.name||'';
   if(!JI.name)JI.name='عبد العزيز عبد الوهاب';
+  if(JI.splitFor!==jiBook())jiSplit();
   jiAuto();
   jiSave();
   document.getElementById('ji').classList.add('on');
