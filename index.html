@@ -393,7 +393,7 @@ table.pg-tb{width:100%;border-collapse:collapse;table-layout:fixed}
 <div class="wrap" id="app"></div>
 <div class="ov" id="ov"><div class="sh" id="sh"></div></div>
 <div class="toast" id="toast"></div>
-<div id="rp" aria-hidden="true"><div class="rpt"><div class="rw"><span class="lab">التسوية</span><select id="rps" onchange="repMeta(this,'scope')"></select></div><div class="rw"><span class="lab">رقم المستند</span><input id="rpd" inputmode="numeric" onchange="repMeta(this,'doc')"><span class="lab">التاريخ</span><input id="rpd2" type="date" style="min-width:152px" onchange="repMeta(this,'date')"></div><div class="rw"><button class="pr" onclick="repPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="repImage()">📷 اطبعها كصورة</button><button onclick="repClose()">✕</button><span class="ver">v23</span></div></div><div class="rpsc"><div id="rppagewrap"></div></div></div>
+<div id="rp" aria-hidden="true"><div class="rpt"><div class="rw"><span class="lab">التسوية</span><select id="rps" onchange="repMeta(this,'scope')"></select></div><div class="rw"><span class="lab">رقم المستند</span><input id="rpd" inputmode="numeric" onchange="repMeta(this,'doc')"><span class="lab">التاريخ</span><input id="rpd2" type="date" style="min-width:152px" onchange="repMeta(this,'date')"></div><div class="rw"><button class="pr" onclick="repPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="repImage()">📷 اطبعها كصورة</button><button onclick="repClose()">✕</button><span class="ver">v24</span></div></div><div class="rpsc"><div id="rppagewrap"></div></div></div>
 <div id="ji" aria-hidden="true">
 <div class="jbar"><span class="jt">محضر جرد</span><button class="pr" onclick="jiPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="jiImage()">📷 اطبعها كصورة</button><button onclick="jiClose()">✕</button></div>
 <div class="jbody" id="jibody"></div>
@@ -419,7 +419,6 @@ function fillPics(){document.querySelectorAll('img[data-pid]').forEach(function(
 /* state */
 function sum(t){return S.tx.filter(function(x){return x.t===t}).reduce(function(a,x){return a+x.a},0)}
 function rem(){return S.carry+sum('in')-sum('out')}
-function held(){return Math.round((S.carry+sum('in'))*100)/100}
 function migrate(){
   try{var o=JSON.parse(localStorage.getItem('ohda_v1'));if(!o||!o.b)return null;
     var ks=Object.keys(o.b).sort(function(a,b){return (o.b[b].tx.length+o.b[b].hist.length)-(o.b[a].tx.length+o.b[a].hist.length)});
@@ -482,7 +481,7 @@ function render(){
   var rec=S.tx.slice(-6).reverse();
   $('app').innerHTML=
    '<header><div onclick="rename()"><small>العهدة</small><h1>'+esc(S.name)+'</h1></div><div class="hb"><button class="ib wal" onclick="setCarry()" aria-label="رصيد افتتاحي">'+ic('wallet')+'</button><button class="ib svb" onclick="showBackup()" aria-label="نسخة احتياطية">'+ic('save')+'</button><button class="ib thb" onclick="showTheme()" aria-label="المظهر والخلفية">'+ic('palette')+'</button></div></header>'+warn+
-   '<section class="hero" data-n="Nº WK-'+(S.week<10?'0':'')+S.week+'"><div class="chip">الأسبوع '+S.week+'</div><small>إجمالي العهدة'+(sum('out')>0?' · من غير خصم المصروفات':'')+'</small><div class="amt">'+f(held())+'<span>ج</span></div>'+
+   '<section class="hero" data-n="Nº WK-'+(S.week<10?'0':'')+S.week+'"><div class="chip">الأسبوع '+S.week+'</div><small>المتبقي في العهدة</small><div class="amt">'+f(rem())+'<span>ج</span></div>'+
    '<div class="st"><div onclick="setCarry()" role="button" style="cursor:pointer"><small>رصيد مرحّل ✎</small><b>'+f(S.carry)+'</b></div><div><small>عهدة جديدة</small><b class="in">'+f(sum('in'))+'</b></div><div><small>المصروف</small><b class="out">'+f(sum('out'))+'</b></div></div></section>'+
    '<div class="two"><button class="pri out" onclick="openForm(\'out\')">'+ic('minus')+'صرف</button><button class="pri in" onclick="openForm(\'in\')">'+ic('plus')+'عهدة جديدة</button></div>'+
    '<div class="tiles"><button onclick="showList()">'+ic('list')+'كشف</button><button onclick="showItems()">'+ic('chart')+'بنود</button><button onclick="showPics()">'+ic('clip')+'مرفقات</button><button onclick="showHist()">'+ic('hist')+'السجل</button><button onclick="repOpen()">'+ic('report')+'تسوية مالية</button><button onclick="jiOpen()">'+ic('cash')+'محضر جرد</button></div>'+
@@ -632,7 +631,7 @@ function freeOld(){
   var jobs=[];S.hist.forEach(function(h){h.tx.forEach(function(x){if(x.p){jobs.push(delPic(x.p));x.p=null}})});
   Promise.all(jobs).then(save).then(function(){toast('تم تفريغ مساحة')});
 }
-var BUILD='v23';
+var BUILD='v24';
 (function(){try{if(location.protocol.indexOf('http')!==0)return;var seen=location.search.match(/[?&]v=([\w.\-]+)/);setTimeout(function(){fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/ohda-(v[0-9]+)/);if(!m||!m[1]||m[1]===BUILD)return;if(seen&&seen[1]===m[1])return;location.replace(location.pathname+'?v='+m[1])}).catch(function(){})},400)}catch(e){}})();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){var __swHad=!!navigator.serviceWorker.controller,__swReload=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__swHad||__swReload)return;__swReload=true;location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update()}catch(e){}setInterval(function(){try{reg.update()}catch(e){}},1800000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{reg.update()}catch(e){}}})}).catch(function(){})}
 init();
