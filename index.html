@@ -393,7 +393,7 @@ table.pg-tb{width:100%;border-collapse:collapse;table-layout:fixed}
 <div class="wrap" id="app"></div>
 <div class="ov" id="ov"><div class="sh" id="sh"></div></div>
 <div class="toast" id="toast"></div>
-<div id="rp" aria-hidden="true"><div class="rpt"><div class="rw"><span class="lab">التسوية</span><select id="rps" onchange="repMeta(this,'scope')"></select></div><div class="rw"><span class="lab">رقم المستند</span><input id="rpd" inputmode="numeric" onchange="repMeta(this,'doc')"><span class="lab">التاريخ</span><input id="rpd2" type="date" style="min-width:152px" onchange="repMeta(this,'date')"></div><div class="rw"><button class="pr" onclick="repPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="repImage()">📷 اطبعها كصورة</button><button onclick="repClose()">✕</button><span class="ver">v22</span></div></div><div class="rpsc"><div id="rppagewrap"></div></div></div>
+<div id="rp" aria-hidden="true"><div class="rpt"><div class="rw"><span class="lab">التسوية</span><select id="rps" onchange="repMeta(this,'scope')"></select></div><div class="rw"><span class="lab">رقم المستند</span><input id="rpd" inputmode="numeric" onchange="repMeta(this,'doc')"><span class="lab">التاريخ</span><input id="rpd2" type="date" style="min-width:152px" onchange="repMeta(this,'date')"></div><div class="rw"><button class="pr" onclick="repPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="repImage()">📷 اطبعها كصورة</button><button onclick="repClose()">✕</button><span class="ver">v23</span></div></div><div class="rpsc"><div id="rppagewrap"></div></div></div>
 <div id="ji" aria-hidden="true">
 <div class="jbar"><span class="jt">محضر جرد</span><button class="pr" onclick="jiPrint()">🖨️ طباعة / PDF</button><button class="im" onclick="jiImage()">📷 اطبعها كصورة</button><button onclick="jiClose()">✕</button></div>
 <div class="jbody" id="jibody"></div>
@@ -632,7 +632,7 @@ function freeOld(){
   var jobs=[];S.hist.forEach(function(h){h.tx.forEach(function(x){if(x.p){jobs.push(delPic(x.p));x.p=null}})});
   Promise.all(jobs).then(save).then(function(){toast('تم تفريغ مساحة')});
 }
-var BUILD='v22';
+var BUILD='v23';
 (function(){try{if(location.protocol.indexOf('http')!==0)return;var seen=location.search.match(/[?&]v=([\w.\-]+)/);setTimeout(function(){fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/ohda-(v[0-9]+)/);if(!m||!m[1]||m[1]===BUILD)return;if(seen&&seen[1]===m[1])return;location.replace(location.pathname+'?v='+m[1])}).catch(function(){})},400)}catch(e){}})();
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){var __swHad=!!navigator.serviceWorker.controller,__swReload=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__swHad||__swReload)return;__swReload=true;location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update()}catch(e){}setInterval(function(){try{reg.update()}catch(e){}},1800000);document.addEventListener('visibilitychange',function(){if(!document.hidden){try{reg.update()}catch(e){}}})}).catch(function(){})}
 init();
@@ -919,7 +919,7 @@ function jiAuto(){
 }
 function jiPick(t,on){return '<b'+(on?' class="on"':'')+'>'+t+'</b>'}
 function jiHTML(){
-  var i,rows='',tot=jiTotal(),bk=jiBook(),ab=Math.abs(jiDiff());
+  var i,rows='',tot=jiTotal(),bk=jiBook(),ab=Math.abs(jiDiff()),sh=jiActual();
   for(i=0;i<JIDEN.length;i++){
     var c=jiN(JIDEN[i]);
     rows+='<tr><td class="c">'+JIART[i]+'</td><td class="c n">'+(c?arn(c):'')+'</td><td class="c n">'+(c?jiAr(jiVal(JIDEN[i])):'')+'</td></tr>';
@@ -937,8 +937,8 @@ function jiHTML(){
    +'<div class="jline gap">وكانت نتيجة الجرد كما يلي :</div>'
    +'<div class="jsec2">اولا : العملات الورقية و المعدنية</div>'
    +'<table class="pg-tb jtb"><thead><tr><th style="width:37%">الفئة</th><th style="width:33%">العدد</th><th style="width:30%">القيمة</th></tr></thead><tbody>'+rows+'</tbody>'
-   +'<tfoot><tr><td class="pg-tl" colspan="2">الاجمالي</td><td class="c n">'+jiAr(tot)+'</td></tr>'
-   +'<tr><td class="pg-words" colspan="3"><div class="iw"><span>فقط وقدره</span><b>'+tafMoney(tot)+'</b><span>لا غير</span></div></td></tr></tfoot></table>'
+   +'<tfoot><tr><td class="pg-tl" colspan="2">الاجمالي</td><td class="c n">'+jiAr(sh)+'</td></tr>'
+   +'<tr><td class="pg-words" colspan="3"><div class="iw"><span>فقط وقدره</span><b>'+tafMoney(sh)+'</b><span>لا غير</span></div></td></tr></tfoot></table>'
    +'<div class="jfact">المبلغ الفعلي : <span class="fv">'+jiAr(jiActual())+'</span> ج</div>'
    +'<div class="pg-p">'+par+'</div>'
    +'<div class="pg-sig two"><div><span>مسؤول الجرد</span><b class="nm">عبد العزيز عبد الوهاب</b><i></i></div><div><span>يعتمد الادارة المالية</span><b class="nm">&nbsp;</b><i></i></div></div>'
@@ -985,8 +985,8 @@ function jiRender(){
 function jiRefresh(){
   var i,t=jiTotal();
   for(i=0;i<JIDEN.length;i++){var c=jiN(JIDEN[i]),el=document.getElementById('jiv'+i);if(el)el.textContent=c?f(jiVal(JIDEN[i])):'—'}
-  var T=document.getElementById('jitot');if(T)T.textContent=f(t);
-  var W=document.getElementById('jiwords');if(W)W.textContent='فقط وقدره '+tafMoney(t)+' لا غير';
+  var T=document.getElementById('jitot');if(T)T.textContent=f(jiActual());
+  var W=document.getElementById('jiwords');if(W)W.textContent='فقط وقدره '+tafMoney(jiActual())+' لا غير';
   var FA=document.getElementById('jifac');if(FA)FA.value=f(jiActual());
   var FV=document.getElementById('jifactv');if(FV)FV.textContent=f(jiActual());
   var DF=document.getElementById('jidiff');if(DF)DF.textContent=f(Math.abs(jiDiff()));
